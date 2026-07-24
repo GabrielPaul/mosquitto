@@ -386,8 +386,13 @@ int net__try_connect_step2(struct mosquitto *mosq, uint16_t port, mosq_sock_t *s
 
 #endif
 
-
-static int net__try_connect_tcp(const char *host, uint16_t port, mosq_sock_t *sock, const char *bind_address, bool blocking)
+static int net__try_connect_tcp(
+    const char *host,
+    uint16_t port,
+    mosq_sock_t *sock,
+    const char *bind_address,
+    const char *bind_device,
+    bool blocking)
 {
 	struct addrinfo hints;
 	struct addrinfo *ainfo, *rp;
@@ -430,6 +435,16 @@ static int net__try_connect_tcp(const char *host, uint16_t port, mosq_sock_t *so
 			*sock = INVALID_SOCKET;
 			continue;
 		}
+		
+        if(bind_device && bind_device[0]){
+            if(setsockopt(*sock, SOL_SOCKET, SO_BINDTODEVICE,
+                          bind_device, strlen(bind_device)) < 0){
+		/* Failed to bind to device */
+                COMPAT_CLOSE(*sock);
+                *sock = INVALID_SOCKET;
+                continue;
+            }
+        }
 
 		if(bind_address){
 			for(rp_bind = ainfo_bind; rp_bind != NULL; rp_bind = rp_bind->ai_next){
@@ -450,7 +465,7 @@ static int net__try_connect_tcp(const char *host, uint16_t port, mosq_sock_t *so
 				continue;
 			}
 		}
-
+		
 		rc = connect(*sock, rp->ai_addr, rp->ai_addrlen);
 #ifdef WIN32
 		errno = WSAGetLastError();
@@ -518,7 +533,8 @@ static int net__try_connect_unix(const char *host, mosq_sock_t *sock)
 #endif
 
 
-int net__try_connect(const char *host, uint16_t port, mosq_sock_t *sock, const char *bind_address, bool blocking)
+int net__try_connect(const char *host, uint16_t port, mosq_sock_t *sock, 
+    const char *bind_address,const char *bind_device,bool blocking)
 {
 	if(port == 0){
 #ifdef WITH_UNIX_SOCKETS
@@ -527,7 +543,7 @@ int net__try_connect(const char *host, uint16_t port, mosq_sock_t *sock, const c
 		return MOSQ_ERR_NOT_SUPPORTED;
 #endif
 	}else{
-		return net__try_connect_tcp(host, port, sock, bind_address, blocking);
+		return net__try_connect_tcp(host, port, sock, bind_address,bind_device, blocking);
 	}
 }
 
@@ -907,13 +923,13 @@ int net__socket_connect_step3(struct mosquitto *mosq, const char *host)
 }
 
 /* Create a socket and connect it to 'ip' on port 'port'.  */
-int net__socket_connect(struct mosquitto *mosq, const char *host, uint16_t port, const char *bind_address, bool blocking)
+int net__socket_connect(struct mosquitto *mosq, const char *host, uint16_t port, const char *bind_address,const char *bind_device, bool blocking)
 {
 	int rc, rc2;
 
 	if(!mosq || !host) return MOSQ_ERR_INVAL;
 
-	rc = net__try_connect(host, port, &mosq->sock, bind_address, blocking);
+	rc = net__try_connect(host, port, &mosq->sock, bind_address,bind_device, blocking);
 	if(rc > 0) return rc;
 
 	if(mosq->tcp_nodelay){

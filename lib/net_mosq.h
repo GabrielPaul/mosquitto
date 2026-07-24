@@ -67,9 +67,9 @@ void net__cleanup(void);
 void net__init_tls(void);
 #endif
 
-int net__socket_connect(struct mosquitto *mosq, const char *host, uint16_t port, const char *bind_address, bool blocking);
+int net__socket_connect(struct mosquitto *mosq, const char *host, uint16_t port, const char *bind_address,const char *bind_device, bool blocking);
 int net__socket_close(struct mosquitto *mosq);
-int net__try_connect(const char *host, uint16_t port, mosq_sock_t *sock, const char *bind_address, bool blocking);
+int net__try_connect(const char *host, uint16_t port, mosq_sock_t *sock, const char *bind_address,const char *bind_device, bool blocking);
 int net__try_connect_step1(struct mosquitto *mosq, const char *host);
 int net__try_connect_step2(struct mosquitto *mosq, uint16_t port, mosq_sock_t *sock);
 int net__socket_connect_step3(struct mosquitto *mosq, const char *host);

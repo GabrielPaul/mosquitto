@@ -198,11 +198,11 @@ static int mosquitto__reconnect(struct mosquitto *mosq, bool blocking)
 
 #ifdef WITH_SOCKS
 	if(mosq->socks5_host){
-		rc = net__socket_connect(mosq, mosq->socks5_host, mosq->socks5_port, mosq->bind_address, blocking);
+		rc = net__socket_connect(mosq, mosq->socks5_host, mosq->socks5_port, mosq->bind_address,mosq->bind_device, blocking);
 	}else
 #endif
 	{
-		rc = net__socket_connect(mosq, mosq->host, mosq->port, mosq->bind_address, blocking);
+		rc = net__socket_connect(mosq, mosq->host, mosq->port, mosq->bind_address, mosq->bind_device,blocking);
 	}
 	if(rc>0){
 		mosquitto__set_state(mosq, mosq_cs_connect_pending);

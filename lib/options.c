@@ -425,6 +425,9 @@ int mosquitto_opts_set(struct mosquitto *mosq, enum mosq_opt_t option, void *val
 			return mosquitto_int_option(mosq, option, ival);
 		case MOSQ_OPT_SSL_CTX:
 			return mosquitto_void_option(mosq, option, value);
+		case MOSQ_OPT_BIND_DEVICE:
+		    strncpy(mosq->bind_device,(char*)value,32);
+		    return MOSQ_ERR_SUCCESS;
 		default:
 			return MOSQ_ERR_INVAL;
 	}

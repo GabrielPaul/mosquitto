@@ -335,6 +335,7 @@ struct mosquitto {
 	char *host;
 	uint16_t port;
 	char *bind_address;
+	char bind_device[32];
 	unsigned int reconnects;
 	unsigned int reconnect_delay;
 	unsigned int reconnect_delay_max;

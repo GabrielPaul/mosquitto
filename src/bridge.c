@@ -439,7 +439,7 @@ int bridge__connect(struct mosquitto *context)
 	rc = net__socket_connect(context,
 			context->bridge->addresses[context->bridge->cur_address].address,
 			context->bridge->addresses[context->bridge->cur_address].port,
-			context->bridge->bind_address,
+			context->bridge->bind_address,context->bridge->bind_device,
 			false);
 
 	if(rc > 0){
@@ -754,7 +754,7 @@ void bridge_check(void)
 					rc = net__try_connect(context->bridge->addresses[0].address,
 							context->bridge->addresses[0].port,
 							&context->bridge->primary_retry_sock,
-							context->bridge->bind_address, false);
+							context->bridge->bind_address,context->bridge->bind_device, false);
 
 					if(rc == 0){
 						COMPAT_CLOSE(context->bridge->primary_retry_sock);
