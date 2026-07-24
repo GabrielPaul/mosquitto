@@ -27,7 +27,7 @@ mid = 1
 subscribe_packet = mosq_test.gen_subscribe(mid, "qos1/test", 1)
 suback_packet = mosq_test.gen_suback(mid, 1)
 
-sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+sock = socket.socket(socket.AF_INET6, socket.SOCK_STREAM)
 sock.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
 sock.settimeout(10)
 sock.bind(('', port))

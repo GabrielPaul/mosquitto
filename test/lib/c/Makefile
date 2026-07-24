@@ -63,6 +63,13 @@ SRC += \
 	08-ssl-connect-cert-auth-custom-ssl-ctx-default.c
 LIBS += -lssl -lcrypto
 endif
+ifeq ($(WITH_TLS),wolfssl)
+SRC += \
+	08-ssl-connect-cert-auth-custom-ssl-ctx.c \
+	08-ssl-connect-cert-auth-custom-ssl-ctx-default.c
+CFLAGS += -DWITH_TLS -I$(WOLFSSLDIR)/include -I$(WOLFSSLDIR)/include/wolfssl -DEXTERNAL_OPTS_OPENVPN -DUSE_WOLFSSL
+LIBS += -lwolfssl -L$(WOLFSSLDIR)/lib $(WOLFSSLRPATH)
+endif
 
 TESTS = ${SRC:.c=.test}
 

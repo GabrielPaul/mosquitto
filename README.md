@@ -70,6 +70,7 @@ already be built. Use `make binary` to skip building the man pages, or install
 * cJSON - for client JSON output support. Disable with `make WITH_CJSON=no` Auto detected with CMake.
 * libwebsockets (libwebsockets-dev) - enable with `make WITH_WEBSOCKETS=yes`
 * openssl (libssl-dev on Debian based systems) - disable with `make WITH_TLS=no`
+  wolfssl - `make WITH_TLS=wolfssl`
 * pthreads - for client library thread support. This is required to support the
   `mosquitto_loop_start()` and `mosquitto_loop_stop()` functions. If compiled
   without pthread support, the library isn't guaranteed to be thread safe.
